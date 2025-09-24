@@ -1,0 +1,52 @@
+{
+  "components": [
+    {
+      "text": "### **{{descricao_imovel}}**\n### Nº do contrato: {{numero_contrato}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_1barlq1",
+        "columns": null
+      },
+      "id": "Field_0n1fx69"
+    },
+    {
+      "type": "separator",
+      "layout": {
+        "row": "Row_0qofpfi",
+        "columns": null
+      },
+      "id": "Field_1mt6zrv"
+    },
+    {
+      "text": "#### Dados do inquilino\n*Nome:* {{nome_inquilino}}\n*WhatsApp:* {{fone_inquilino}}\n\n*Acrescentar 25% de despesas administrativas*",
+      "type": "text",
+      "layout": {
+        "row": "Row_19vpo9t",
+        "columns": null
+      },
+      "id": "Field_099snxz"
+    },
+    {
+      "label": "Acréscimo de 25% realizado",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0f9q116",
+        "columns": null
+      },
+      "id": "Field_0voppu3",
+      "key": "acrescimo_realizado",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Form_Encaminhar_Financeiro",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.39.0"
+  },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 19
+}

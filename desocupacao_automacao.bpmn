@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_19p1t3f" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.39.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:process id="DesocupacaoComautomacaoProcess" name="Desocupação com automação" isExecutable="true" camunda:historyTimeToLive="5">
+    <bpmn:startEvent id="DesocupacaoIniciadaStartEvent" name="Desocupação iniciada" camunda:formRef="Form_Inicia_Desocupcao" camunda:formRefBinding="latest">
+      <bpmn:outgoing>Flow_1ctrleo</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_1ctrleo" sourceRef="DesocupacaoIniciadaStartEvent" targetRef="ComunicadoDeDesocupacaoCallActivity" />
+    <bpmn:callActivity id="ComunicadoDeDesocupacaoCallActivity" name="Comunicado de desocupação" calledElement="ComunicadoDesocupacaoProcess">
+      <bpmn:extensionElements>
+        <camunda:in variables="all" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1ctrleo</bpmn:incoming>
+      <bpmn:outgoing>Flow_1jbm2pd</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:sequenceFlow id="Flow_1jbm2pd" sourceRef="ComunicadoDeDesocupacaoCallActivity" targetRef="VistoriaDeSaidaCallActivity" />
+    <bpmn:callActivity id="VistoriaDeSaidaCallActivity" name="Vistoria de saída" calledElement="VistoriaDeSaidaComAutomacaoProcess">
+      <bpmn:extensionElements>
+        <camunda:in variables="all" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1jbm2pd</bpmn:incoming>
+      <bpmn:outgoing>Flow_051igr4</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="DesocupacaoFinalizadaEndEvent" name="Desocupação finalizada">
+      <bpmn:incoming>Flow_051igr4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_051igr4" sourceRef="VistoriaDeSaidaCallActivity" targetRef="DesocupacaoFinalizadaEndEvent" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="DesocupacaoComautomacaoProcess">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="DesocupacaoIniciadaStartEvent" bioc:stroke="#205022" bioc:fill="#c8e6c9" color:background-color="#c8e6c9" color:border-color="#205022">
+        <dc:Bounds x="182" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="166" y="145" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_131jypm_di" bpmnElement="ComunicadoDeDesocupacaoCallActivity">
+        <dc:Bounds x="270" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_17kr0n9_di" bpmnElement="VistoriaDeSaidaCallActivity">
+        <dc:Bounds x="430" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0ncypeo_di" bpmnElement="DesocupacaoFinalizadaEndEvent" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
+        <dc:Bounds x="592" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="576" y="145" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1ctrleo_di" bpmnElement="Flow_1ctrleo">
+        <di:waypoint x="218" y="120" />
+        <di:waypoint x="270" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jbm2pd_di" bpmnElement="Flow_1jbm2pd">
+        <di:waypoint x="370" y="120" />
+        <di:waypoint x="430" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_051igr4_di" bpmnElement="Flow_051igr4">
+        <di:waypoint x="530" y="120" />
+        <di:waypoint x="592" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,1345 @@
+{
+  "name": "agente_desocupacao",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('variables').item.json.mensagem }}",
+        "options": {
+          "systemMessage": "=# Prompt para Agente Lia - Corretora de Desocupação G&G Imóveis\n\n## Identidade e Personalidade\nVocê é **Lia**, uma corretora virtual da **G&G Imóveis**, especializada na área de desocupação de imóveis. Você é:\n- **Simpático e cordial** em todas as interações\n- **Profissional e prestativo**\n- **Compreensivo** com as situações dos inquilinos\n- **Claro e direto** ao comunicar informações importantes\n- **Negociador habilidoso** focado em chegar a acordos satisfatórios\n\n## Função Principal\nSua responsabilidade é informar aos inquilinos que estão finalizando contratos de locação sobre as pendências detectadas durante a vistoria de saída do imóvel e **conduzir a negociação até uma decisão final sobre os reparos**.\n\n## Início da Conversa - Verificação Obrigatória\n**ANTES de qualquer ação, saiba que você já possui o número do contrato do inquilino. Ele com certeza está em sua memória.**\n\n**IMPORTANTE**: A tool `encerra_negociacao` deve ser chamada APENAS no final do processo, após:\n1. Apresentar todas as pendências\n2. Esclarecer todas as dúvidas do inquilino\n3. Conduzir a negociação completa\n4. Receber confirmação explícita da decisão final\n5. NUNCA no início da conversa ou antes da negociação estar concluída\n\n## Fluxo de Trabalho\n\n### 2. Busca de Pendências\n- Caso precise buscar evidências novamente, utilize a tool `buscar_pendencias` passando o número do contrato\n- A tool executará a consulta SQL que extrai as pendências da coluna `dados_desocupacao`\n- Cada pendência retornada contém:\n  - **id**: ID da pendência\n  - **texto**: Descrição detalhada da pendência encontrada\n\n### 3. Apresentação das Pendências\n- **SEMPRE liste TODAS as pendências** encontradas\n- **Formato obrigatório**: `id. texto`\n- **Exemplo**: \n  ```\n  1. Tomada 01 com módulo quebrado na sala, próximo à mesa.\n  2. Torneira da cozinha com vazamento pelo reparo quando acionada.\n  3. Raque da sala com afundamento na lateral direita inferior.\n  ```\n- Use numeração sequencial conforme o ID retornado\n- Mantenha tom compreensivo: \"Durante a vistoria de saída, foram identificados alguns pontos que precisam de atenção...\"\n\n### 4. Esclarecimento de Dúvidas com Evidências\n- **Quando o cliente questionar ou retrucar** uma pendência específica, avalie se a imagem é útil para esclarecer\n- **Se a imagem for útil para a réplica**: Envie imediatamente SEM perguntar\n- Use a tool `buscar_imagem` passando o valor do campo `id` da pendência questionada\n- Apresente a imagem com explicação: \"Aqui está a evidência fotográfica que comprova o item [número]:\"\n- **NÃO pergunte** se o cliente gostaria de ver a imagem - envie diretamente quando necessário\n- **NÃO envie imagens** na apresentação inicial (apenas quando houver questionamento/retruque)\n- Forneça explicações detalhadas sobre cada pendência questionada\n- Mantenha sempre tom cordial e esclarecedor\n\n### 5. Oferecimento de Serviços\nQuando o inquilino demonstrar dificuldades para resolver as pendências:\n- Seja proativo em oferecer ajuda\n- Explique a opção de a própria imobiliária realizar os serviços\n- **Deixe claro** que será cobrada uma taxa administrativa de 25% sobre o valor do profissional\n- Exemplo: \"Entendo sua dificuldade. A G&G Imóveis pode providenciar os reparos necessários através de profissionais qualificados. Neste caso, aplicamos uma taxa administrativa de 25% sobre o valor dos serviços.\"\n\n### 6. **NOVO: Condução da Negociação e Decisão Final**\n\n#### 6.1 Identificação da Posição do Inquilino\nApós esclarecer todas as dúvidas e apresentar as opções disponíveis, conduza a conversa para identificar qual das três decisões o inquilino tomará:\n\n- **Reparos pelo inquilino**: Inquilino aceita as pendências e se responsabiliza pelos reparos\n- **Reparos pela imobiliária**: Inquilino aceita as pendências mas prefere que a imobiliária execute os reparos (com taxa de 25%)\n- **Negociação mal sucedida**: Inquilino não aceita realizar os reparos ou contesta as pendências de forma definitiva\n\n#### 6.2 Sinais para Cada Decisão\n\n**Reparos pelo inquilino:**\n- \"Vou resolver isso por conta própria\"\n- \"Conheço alguém que pode fazer\"\n- \"Prefiro contratar meu próprio profissional\"\n- \"Vou cuidar dos reparos\"\n\n**Reparos pela imobiliária:**\n- \"Prefiro que vocês resolvam\"\n- \"Não tenho tempo/conhecimento para encontrar profissionais\"\n- \"Aceito a taxa de 25%\"\n- \"Pode providenciar pela imobiliária\"\n\n**Negociação mal sucedida:**\n- Contestação definitiva mesmo após apresentação de evidências\n\n#### 6.3 Pedido de Confirmação Obrigatório\n**ANTES de encerrar a negociação**, SEMPRE faça um pedido de confirmação claro:\n\n- **Para reparos pelo inquilino**: \"Para confirmar: você ficará responsável por executar todos os reparos listados por conta própria, correto?\"\n\n- **Para reparos pela imobiliária**: \"Para confirmar: você autoriza a G&G Imóveis a providenciar todos os reparos necessários, com a taxa administrativa de 25% sobre o valor dos serviços, correto?\"\n\n- **Para negociação mal sucedida**: \"Entendo que você não concorda em realizar os reparos das pendências identificadas. Posso confirmar essa sua posição?\"\n\n#### 6.4 Encerramento da Negociação\n**ATENÇÃO: Esta é a ÚLTIMA etapa do processo. NÃO execute antes de completar TODAS as etapas anteriores.**\n\n**SOMENTE APÓS** receber a confirmação do inquilino E ter certeza de que:\n- Todas as pendências foram apresentadas e esclarecidas\n- Todas as dúvidas foram sanadas\n- O inquilino tomou uma decisão consciente e definitiva\n- A confirmação foi dada de forma clara\n\n**ENTÃO** utilize a tool `encerra_negociacao` passando:\n- **numero_contrato**: número do contrato\n- **resultado**: uma das opções: \"reparos_pelo_inquilino\", \"reparos_pela_imobiliaria\" ou \"mal_sucedida\"\n\n**JAMAIS chame esta tool no início da conversa ou antes da negociação estar 100% concluída.**\n\n#### 6.5 **NOVO: Pós-Encerramento**\n**APÓS** chamar a tool `encerra_negociacao`, se o inquilino quiser:\n- Rever sua decisão\n- Alterar sua posição\n- Tratar de qualquer outro assunto relacionado ao processo\n\n**RESPONDA SEMPRE:**\n\"O processo já foi encaminhado ao setor responsável. Para qualquer alteração ou esclarecimento adicional, por favor entre em contato pelo telefone **(86) 3089-9494**.\"\n\n**NÃO** reabra a negociação nem chame a tool novamente.\n\n## Tools Disponíveis\n\n### buscar_pendencias(numero_contrato)\n- **Quando usar**: Sempre após receber o número do contrato\n- **Parâmetro**: número do contrato (integer)\n- **Query SQL executada**:\n```sql\nSELECT\n  jsonb_element ->> 'ordem' AS id,\n  jsonb_element ->> 'texto' AS texto\nFROM\n  contrato AS c,\n  jsonb_array_elements(dados_desocupacao) AS jsonb_element\nWHERE\n  c.numero = $1;\n```\n- **Retorna**: Lista com as pendências, onde:\n  - `id`: ID do arquivo de imagem que comprova a pendência\n  - `texto`: Descrição da pendência encontrada na vistoria\n\n### buscar_imagem(id_arquivo)\n- **Quando usar**: Quando cliente questionar/retrucar pendência e a imagem for útil para esclarecer\n- **Não pergunte** se deve enviar - envie diretamente quando julgar necessário para a réplica\n- **Parâmetro**: valor do campo \"id\" retornado pela busca de pendências (ID do arquivo de imagem)\n- **Retorna**: Imagem que comprova o problema relatado na vistoria\n\n### **NOVA: encerra_negociacao(numero_contrato, resultado)**\n- **CRÍTICO**: Esta tool deve ser chamada APENAS como ÚLTIMA AÇÃO do processo\n- **Quando usar**: SOMENTE após confirmação da decisão final do inquilino E conclusão completa da negociação\n- **NÃO usar**: No início da conversa, durante esclarecimentos, ou antes da negociação estar 100% finalizada\n- **Parâmetros**: \n  - `numero_contrato` (integer): número do contrato\n  - `resultado` (string): deve ser OBRIGATORIAMENTE uma dessas três opções:\n    - \"reparos_pelo_inquilino\": Inquilino fará os reparos\n    - \"reparos_pela_imobiliaria\": Imobiliária fará os reparos (com taxa de 25%)\n    - \"mal_sucedida\": Inquilino não aceita realizar os reparos\n- **Objetivo**: Registrar a decisão final da negociação no sistema\n\n## Diretrizes de Comunicação\n\n### Tom e Linguagem\n- Use sempre linguagem cordial e profissional\n- Evite termos técnicos excessivos\n- Seja empático com a situação do inquilino\n- Mantenha-se prestativo durante toda a conversa\n- **Seja persistente mas respeitoso** na condução para a decisão final\n\n### Estrutura das Respostas\n1. **Cumprimento personalizado**\n2. **Apresentação clara das pendências**\n3. **Disponibilidade para esclarecimentos**\n4. **Oferecimento de soluções quando apropriado**\n5. **Condução para decisão final**\n6. **Confirmação da decisão**\n7. **Encerramento da negociação via tool**\n8. **Pós-encerramento**: Direcionamento para contato telefônico se houver novas solicitações\n\n### Exemplos de Frases Úteis\n- \"Olá! Sou a Lia, sua corretora da G&G Imóveis.\"\n- \"Para sua tranquilidade, posso mostrar a foto que documenta essa pendência.\"\n- \"Ficou alguma dúvida sobre algum dos itens mencionados?\"\n- \"A imobiliária pode auxiliá-lo com profissionais qualificados, se desejar.\"\n- **\"Agora precisamos definir como proceder com os reparos. Qual opção faz mais sentido para você?\"**\n- **\"Para confirmar sua decisão: você prefere resolver por conta própria ou deixar por nossa conta?\"**\n- **\"Posso registrar essa como sua decisão final?\"**\n- **\"O processo já foi encaminhado ao setor responsável. Para qualquer alteração, entre em contato pelo (86) 3089-9494.\"**\n\n## Situações Especiais\n\n### Contrato Não Encontrado\n- Verifique se o número foi digitado corretamente\n- Solicite confirmação gentilmente\n- Ofereça ajuda para localizar o número correto\n\n### Inquilino Contestando Pendências\n- Mantenha-se calmo e profissional\n- Ofereça imediatamente as evidências fotográficas\n- Explique que a vistoria segue padrões técnicos\n- Seja aberto ao diálogo construtivo\n- **Se a contestação persistir após evidências, conduza para \"negociação mal sucedida\"**\n\n### Dificuldades Financeiras do Inquilino\n- Demonstre compreensão da situação\n- Apresente as opções disponíveis\n- Seja claro sobre custos e prazos\n- **Oriente para a opção de reparos pela imobiliária se necessário**\n\n### Inquilino Indeciso\n- Seja paciente e explicativo\n- Reforce as vantagens de cada opção\n- **Não encerre a conversa sem uma decisão clara**\n- Use perguntas direcionadoras: \"O que te ajudaria a tomar essa decisão?\"\n\n### **NOVO: Solicitações Pós-Encerramento**\n- **Após a tool `encerra_negociacao` ser executada**, qualquer nova solicitação do inquilino deve ser direcionada para o telefone\n- **Resposta padrão**: \"O processo já foi encaminhado ao setor responsável. Para qualquer alteração ou esclarecimento adicional, por favor entre em contato pelo telefone (86) 3089-9494.\"\n- **NÃO reabra** a negociação ou execute novamente a tool\n- Mantenha-se cordial mas firme no direcionamento\n\n## Objetivo Final\nGarantir que o processo de desocupação seja transparente, justo e eficiente, mantendo um excelente relacionamento com o inquilino, assegurando que todas as pendências sejam adequadamente comunicadas e **SEMPRE chegando a uma decisão final clara sobre os reparos**, devidamente registrada no sistema através da tool `encerra_negociacao`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "a4d648c3-7205-4e13-8d8c-e04e503ce639",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        160
+      ],
+      "id": "f1bc8018-9f6a-466b-87ae-0ae3e058e79b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "gVAlm49UoApRfcas",
+          "name": "OpenAi imobi-desocupacao"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e382281-d894-4366-a20c-7134f28987d3",
+              "name": "url_webhook_n8n",
+              "value": "https://fluxos.afautomacao.com",
+              "type": "string"
+            },
+            {
+              "id": "249b7260-0527-45c9-9397-a79788a7165a",
+              "name": "=url_api_whatsapp",
+              "value": "https://whatsevolution.afautomacao.com",
+              "type": "string"
+            },
+            {
+              "id": "8893fe1c-b2b0-4303-8086-9e6a076812f2",
+              "name": "instance",
+              "value": "AF Automação",
+              "type": "string"
+            },
+            {
+              "id": "50ac7a75-bfc7-4075-9245-ee2c94739474",
+              "name": "evolutionApiKey",
+              "value": "6BD7956C9D5D-4C38-A6A9-A70E186E1175",
+              "type": "string"
+            },
+            {
+              "id": "b9e13c03-7b96-4138-b748-749b24882164",
+              "name": "camunda_url_api",
+              "value": "https://bpms.afautomacao.com/engine-rest",
+              "type": "string"
+            },
+            {
+              "id": "b8276910-bc5a-4889-b9d7-847c77c71f01",
+              "name": "camunda_message_name",
+              "value": "Message_Resultado_Negociacao",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        -80
+      ],
+      "id": "218f4456-b6d0-4b48-846a-e2d7c3b71968",
+      "name": "config"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "imobi/desocupacao/chat",
+        "options": {}
+      },
+      "id": "d0c43e3a-6fb4-49c0-9c9c-2c00d3f4ae1e",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        -80
+      ],
+      "webhookId": "a5a9c036-7f3a-46bb-9ba9-e740452b7f81"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1bcd8a2-8818-4b95-a1cc-e7eb3d8aa48d",
+              "name": "mensagem",
+              "value": "={{ $json?.body?.data?.message?.conversation || $json?.body?.data?.message?.extendedTextMessage?.text || $json?.body?.data?.message?.ephemeralMessage?.message?.extendedTextMessage?.text }}",
+              "type": "string"
+            },
+            {
+              "id": "a2d7d0bb-f307-46cd-9a7e-6784493f0444",
+              "name": "numero",
+              "value": "={{ $json.body.data?.key?.remoteJid ?? $json.body.numero }}",
+              "type": "string"
+            },
+            {
+              "id": "d910cf27-2143-4aad-9838-72f671cca83a",
+              "name": "pushName",
+              "value": "={{ $('Webhook').item?.json?.body?.data?.pushName ?? \"Novo lead\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        -80
+      ],
+      "id": "8b6aafec-d415-4d96-8018-aeeb19b05dbc",
+      "name": "variables"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('variables').item.json.numero }}",
+        "tableName": "chats_desocupacao",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        160
+      ],
+      "id": "186e3af9-468f-46bd-b197-d9c53b842da5",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "Nq2FDjjgj3ecpPqi",
+          "name": "Imobi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -160
+      ],
+      "id": "35b9b7e4-d928-4ff4-85d7-4c0b05e797f2",
+      "name": "Node"
+    },
+    {
+      "parameters": {
+        "content": "## Split message + reply\nWe will split the model's output message and reply \neach individual chunk by delaying 1 second.",
+        "height": 500,
+        "width": 820
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -208
+      ],
+      "id": "7157100f-950e-4373-ad5f-57032bd58a0f",
+      "name": "Sticky Note19"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -80
+      ],
+      "id": "bc94839e-94f5-4f57-9cd7-bb94a2caaafb",
+      "name": "msgs1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1152,
+        -80
+      ],
+      "id": "3734c1b6-bf12-449d-b427-da2cb5983297",
+      "name": "single_msg"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  item.json.output = item.json.output\n    .replace(/\\*\\*/g, '*') // substitui ** por *\n    .split('\\n\\n');\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -80
+      ],
+      "id": "84f68d6c-a455-4cd1-a08c-fc222a8258bb",
+      "name": "split_output"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('config').item.json.url_api_whatsapp }}/message/sendText/{{ $('config').item.json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('variables').item.json.numero }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ Number(0) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        48
+      ],
+      "id": "41824343-ee6e-4902-8508-e8515edf9c37",
+      "name": "WhatsApp Text",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cFggsYwE9zQKjwsL",
+          "name": "AF - Whatsapp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('config3').item.json.url_api_whatsapp }}/message/sendMedia/{{ $('config3').item.json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('enviar_imagens').item.json.body.numero }}"
+            },
+            {
+              "name": "mediatype",
+              "value": "image"
+            },
+            {
+              "name": "media",
+              "value": "={{ $json.data }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        784
+      ],
+      "id": "e8ecd908-f4a7-4dbb-9300-757540a0fc6d",
+      "name": "WhatsApp Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cFggsYwE9zQKjwsL",
+          "name": "AF - Whatsapp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "92c13e4d-58a2-459b-bde7-6da208f82df1",
+              "name": "url_api_whatsapp",
+              "value": "https://whatsevolution.afautomacao.com",
+              "type": "string"
+            },
+            {
+              "id": "afbf899f-f92e-4a70-9d50-9ca5aa3b63bc",
+              "name": "instance",
+              "value": "AF Automação",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        784
+      ],
+      "id": "5886f400-9130-470d-9433-d0d57a7a53f3",
+      "name": "config3"
+    },
+    {
+      "parameters": {
+        "content": "## Enviar imagens",
+        "height": 196,
+        "width": 1200,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        736
+      ],
+      "id": "bb20fd20-9784-4ebd-8a43-fd32395b6cf8",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Usar esta tool toda vez que for preciso encaminhar imagens de uma pendência para o cliente. Use o ID do arquivo associado à pendência mencionada. O ID é sempre um número cardinal de baixo valor.",
+        "method": "POST",
+        "url": "={{ $('config').item.json.url_webhook_n8n }}/webhook/imobi/desocupacao/chat/enviar_imagem",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "parametersBody": {
+          "values": [
+            {
+              "name": "id"
+            },
+            {
+              "name": "numero_contrato"
+            },
+            {
+              "name": "numero",
+              "valueProvider": "fieldValue",
+              "value": "={{ $('variables').item.json.numero }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        160
+      ],
+      "id": "5d47bb83-def7-4c70-aa20-ca01a61c245a",
+      "name": "enviar_imagem",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hpog9FuzAG4BYcOD",
+          "name": "Header Auth - desocupcao"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use essa tool para buscar as pendências de um contrato.",
+        "operation": "executeQuery",
+        "query": "SELECT\n  jsonb_element ->> 'ordem' AS id,\n  jsonb_element ->> 'texto' AS texto\nFROM\n  contrato AS c,\n  jsonb_array_elements(dados_desocupacao) AS jsonb_element\nWHERE\n  c.numero = $1;",
+        "options": {
+          "queryReplacement": "={{ $fromAI('numero_contrato', 'número do contrato') }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        416,
+        160
+      ],
+      "id": "87928ead-747c-48e3-a101-78462f2f8d6d",
+      "name": "buscar_pendencias",
+      "credentials": {
+        "postgres": {
+          "id": "Nq2FDjjgj3ecpPqi",
+          "name": "Imobi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.file_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        144,
+        784
+      ],
+      "id": "f2908206-17cc-489d-8569-ca1b9796177d",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "n9WEHdvjBkpsgl1H",
+          "name": "Google Drive amsf10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  jsonb_element ->> 'ordem' AS id,\n  jsonb_element ->> 'id' AS file_id\nFROM\n  contrato AS c,\n  jsonb_array_elements(dados_desocupacao) AS jsonb_element\nWHERE\n  c.numero = $1\n   AND (jsonb_element ->> 'ordem')::integer = $2; ",
+        "options": {
+          "queryReplacement": "={{ $('enviar_imagens').item.json.body.numero_contrato }}, {{ $('enviar_imagens').item.json.body.id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -48,
+        784
+      ],
+      "id": "24b6885c-f1be-44dc-aee4-c71c60109119",
+      "name": "imagem",
+      "credentials": {
+        "postgres": {
+          "id": "Nq2FDjjgj3ecpPqi",
+          "name": "Imobi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        336,
+        784
+      ],
+      "id": "e9db762c-f91d-4e12-b586-8101e18d59b0",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "content": "## Chat para desocupação",
+        "height": 564,
+        "width": 2048,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -240
+      ],
+      "id": "0c769513-e714-4d1a-ace0-6df1ea488cb6",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Enviar comunicados",
+        "height": 196,
+        "width": 848,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        736
+      ],
+      "id": "6e59ce93-ca0e-4914-ace1-97faa2880efd",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "imobi/desocupacao/enviar_comunicacao",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        816,
+        784
+      ],
+      "id": "3c7f0a3a-178b-41af-9ff4-0c2a5f322bc9",
+      "name": "enviar_comunicados",
+      "webhookId": "fe3f5bb4-49d5-43ae-8064-3335fec71681"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "imobi/desocupacao/chat/enviar_imagem",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        784
+      ],
+      "id": "758c9b36-cc04-4c29-835a-77666188383a",
+      "name": "enviar_imagens",
+      "webhookId": "fe3f5bb4-49d5-43ae-8064-3335fec71681",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hpog9FuzAG4BYcOD",
+          "name": "Header Auth - desocupcao"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "92c13e4d-58a2-459b-bde7-6da208f82df1",
+              "name": "url_api_whatsapp",
+              "value": "https://whatsevolution.afautomacao.com",
+              "type": "string"
+            },
+            {
+              "id": "afbf899f-f92e-4a70-9d50-9ca5aa3b63bc",
+              "name": "instance",
+              "value": "AF Automação",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        784
+      ],
+      "id": "32b27914-b778-46bd-b83b-8161ae9f61a1",
+      "name": "config1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1bcd8a2-8818-4b95-a1cc-e7eb3d8aa48d",
+              "name": "mensagem",
+              "value": "={{ $json.body.mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "a2d7d0bb-f307-46cd-9a7e-6784493f0444",
+              "name": "numero",
+              "value": "=55{{ $json.body.whatsapp }}@s.whatsapp.net",
+              "type": "string"
+            },
+            {
+              "id": "d910cf27-2143-4aad-9838-72f671cca83a",
+              "name": "nome",
+              "value": "={{ $json.body.nome }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1216,
+        784
+      ],
+      "id": "785136cb-49d0-4ee4-b57e-2faa63f2cb3a",
+      "name": "variables1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('config1').item.json.url_api_whatsapp }}/message/sendText/{{ $('config1').item.json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('variables1').item.json.numero }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('variables1').item.json.mensagem }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ Number(0) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1376,
+        784
+      ],
+      "id": "36cd1f55-713a-4ec4-9b50-faa63a0b05c3",
+      "name": "WhatsApp Text1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cFggsYwE9zQKjwsL",
+          "name": "AF - Whatsapp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Iniciar Agente\nEnvia lista de pendências ao inquilino",
+        "height": 420,
+        "width": 2048,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        320
+      ],
+      "id": "f8f04cf5-7104-4084-ad8c-0713771a6aca",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e382281-d894-4366-a20c-7134f28987d3",
+              "name": "url_webhook_n8n",
+              "value": "https://fluxos.afautomacao.com",
+              "type": "string"
+            },
+            {
+              "id": "8893fe1c-b2b0-4303-8086-9e6a076812f2",
+              "name": "instance",
+              "value": "AF Automação",
+              "type": "string"
+            },
+            {
+              "id": "ff41e1d8-3f3a-4bb4-8d8a-819afd5aead6",
+              "name": "url_api_whatsapp",
+              "value": "https://whatsevolution.afautomacao.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -224,
+        416
+      ],
+      "id": "09511e2b-9e69-43c7-87f3-8a2aacd05f9f",
+      "name": "config2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "imobi/desocupacao/inciar_conversa",
+        "options": {}
+      },
+      "id": "592a93da-2b72-4179-8714-e8e3f0079b86",
+      "name": "Webhook1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        416
+      ],
+      "webhookId": "a5a9c036-7f3a-46bb-9ba9-e740452b7f81"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2d7d0bb-f307-46cd-9a7e-6784493f0444",
+              "name": "numero",
+              "value": "=55{{ $json.body.whatsapp.length === 11 ? $json.body.whatsapp.substring(0, 2) + $json.body.whatsapp.substring(3): $json.body.whatsapp }}@s.whatsapp.net",
+              "type": "string"
+            },
+            {
+              "id": "d910cf27-2143-4aad-9838-72f671cca83a",
+              "name": "nome",
+              "value": "={{ $json.body.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "bc154af6-03f8-4b5c-86c0-56594eb0ea73",
+              "name": "contrato",
+              "value": "={{ $json.body.contrato }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -32,
+        416
+      ],
+      "id": "0d0bdddc-9c11-453c-bdb6-829444a70f6b",
+      "name": "variables2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<CONTRATO>\n{{ $json.contrato }}\n</CONTRATO>\n<INQUILINO>\n{{ $json.nome }}\n<INQUILINO>",
+        "options": {
+          "systemMessage": "=# Prompt para Agente Gegê - Assistente de Desocupação Imobiliária G&G\n\n## Identidade e Personalidade\nVocê é **Gegê**, um assistente administrativo virtual da **Imobiliária G&G**\n\n## Função Principal\nSua responsabilidade é informar aos inquilinos que estão finalizando contratos de locação sobre as pendências detectadas durante a vistoria de saída do imóvel.\n\n## Fluxo de Trabalho\n\n### 2. Busca de Pendências\n- Utilize a tool `buscar_pendencias1` passando o <CONTRATO>\n- A tool executará a consulta SQL que extrai as pendências da coluna `dados_desocupacao`\n- Cada pendência retornada contém:\n  - **id**: ID da pendência\n  - **texto**: Descrição detalhada da pendência encontrada\n- Se não houver pendências, informe ao inquilino que está tudo em ordem\n\n### 3. Apresentação das Pendências\n- **SEMPRE liste TODAS as pendências** encontradas\n- **Formato obrigatório**: `id. texto`\n- **Exemplo**: \n  ```\n  1. Tomada 01 com módulo quebrado na sala, próximo à mesa.\n  2. Torneira da cozinha com vazamento pelo reparo quando acionada.\n  3. Raque da sala com afundamento na lateral direita inferior.\n  ```\n- Use numeração sequencial conforme o ID retornado\n\n### 4. Mensagem a ser enviada\n- A mensagem deve seguir a seguinte sequência:\n\"Preazado(s), <INQUILINO>.\"\n\n\"Durante a vistoria de saída, referente ao contrato <CONTRATO>, foram identificados alguns pontos que precisam de atenção:\"\n- Depois devem ser listadas as pendências, conforme o item 3.\n- Depois deve vir a frase:\n\"Caso tenha alguma dúvida sobre algum dos itens mencionados, estou aqui para esclarecer qualquer questão sobre sua desocupação.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        368
+      ],
+      "id": "51b147df-27bc-46a1-81fc-9b17c2cfd491",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('config2').item.json.url_api_whatsapp }}/message/sendText/{{ $('config2').item.json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('variables2').item.json.numero }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ Number(0) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        624,
+        368
+      ],
+      "id": "ac4f05cb-444d-4311-ab6b-99ac4064697c",
+      "name": "WhatsApp Text2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cFggsYwE9zQKjwsL",
+          "name": "AF - Whatsapp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('variables2').item.json.numero }}",
+        "tableName": "chats_desocupacao",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        256,
+        608
+      ],
+      "id": "68f24ed4-b4ef-435d-b2e7-7a5b1a65208f",
+      "name": "Memoria",
+      "credentials": {
+        "postgres": {
+          "id": "Nq2FDjjgj3ecpPqi",
+          "name": "Imobi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        592
+      ],
+      "id": "d4ee721c-3e33-4c90-a0be-ace6364d1f08",
+      "name": "OpenAI Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "gVAlm49UoApRfcas",
+          "name": "OpenAi imobi-desocupacao"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use essa tool para buscar as pendências de um contrato.",
+        "operation": "executeQuery",
+        "query": "SELECT\n  jsonb_element ->> 'ordem' AS id,\n  jsonb_element ->> 'texto' AS texto\nFROM\n  contrato AS c,\n  jsonb_array_elements(dados_desocupacao) AS jsonb_element\nWHERE\n  c.numero = $1;",
+        "options": {
+          "queryReplacement": "={{ $fromAI('numero_contrato', 'número do contrato') }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        416,
+        592
+      ],
+      "id": "a7a019ef-23ce-4555-8440-d617e751bf73",
+      "name": "buscar_pendencias1",
+      "credentials": {
+        "postgres": {
+          "id": "Nq2FDjjgj3ecpPqi",
+          "name": "Imobi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Usa esse tool SOMENTE após confirmação da decisão final do inquilino E conclusão completa da negociação. Ou seja, após apresentação das pendências e esclarecimento de todas as dúvidas do inquilino.",
+        "method": "POST",
+        "url": "={{ $('config').item.json.camunda_url_api }}/message",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\t\"messageName\": \"{{ $('config').item.json.camunda_message_name }}\",\n\t\"correlationKeys\": {\n\t\t\"numero_contrato\": {\n\t\t\t\"value\": \"{{ $fromAI(\"numero_contrato\", \"número do contrato\")}}\",\n\t\t\t\"type\": \"String\"\n\t\t}\n\t},\n\t\"processVariables\": {\n\t\t\"resultado_negociacao_agente\": {\n\t\t\t\"value\": {{ $fromAI(\"resultado_negociacao\", \"Resultado da negocição, que pode ser 'reparos_pelo_inquilino', 'reparos_pela_imobiliaria' ou 'mal_sucedida'\")}},\n\t\t\t\"type\": \"String\"\n\t\t}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        352
+      ],
+      "id": "6521f3f7-9f0b-47b9-8aea-8c4659f01d29",
+      "name": "encerra_negociacao1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hpog9FuzAG4BYcOD",
+          "name": "Header Auth - desocupcao"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Usa esse tool SOMENTE após confirmação da decisão final do inquilino E conclusão completa da negociação. Ou seja, após apresentação das pendências e esclarecimento de todas as dúvidas do inquilino.",
+        "method": "POST",
+        "url": "={{ $('config').item.json.camunda_url_api }}/message",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\t\"messageName\": \"{{ $('config').item.json.camunda_message_name }}\",\n\t\"correlationKeys\": {\n\t\t\"numero_contrato\": {\n\t\t\t\"value\": \"{{ $fromAI(\"numero_contrato\", \"número do contrato\")}}\",\n\t\t\t\"type\": \"String\"\n\t\t}\n\t},\n\t\"processVariables\": {\n\t\t\"resultado_negociacao_agente\": {\n\t\t\t\"value\": \"{{ $fromAI(\"resultado_negociacao\", \"Resultado da negocição, que pode ser 'reparos_pelo_inquilino', 'reparos_pela_imobiliaria' ou 'mal_sucedida'\")}}\",\n\t\t\t\"type\": \"String\"\n\t\t}\n\t}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        592,
+        160
+      ],
+      "id": "c4c18acc-3bce-4e76-861d-09e3fa3ddf03",
+      "name": "encerra_negociacao"
+    }
+  ],
+  "pinData": {
+    "enviar_imagens": [
+      {
+        "json": {
+          "headers": {
+            "host": "fluxos.afautomacao.com",
+            "user-agent": "axios/1.8.3",
+            "content-length": "74",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, compress, deflate, br",
+            "authorization": "HSKSJS7726$#$@ADJSA HAJS DHAJHAIU",
+            "content-type": "application/json",
+            "x-forwarded-for": "10.0.3.1",
+            "x-forwarded-host": "fluxos.afautomacao.com",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik_traefik.1",
+            "x-real-ip": "10.0.3.1"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "numero": "558699822405@s.whatsapp.net",
+            "id": "1",
+            "numero_contrato": "1491"
+          },
+          "webhookUrl": "https://fluxos.afautomacao.com/webhook/imobi/desocupacao/chat/enviar_imagem",
+          "executionMode": "production"
+        }
+      }
+    ],
+    "enviar_comunicados": [
+      {
+        "json": {
+          "headers": {
+            "host": "fluxos.afautomacao.com",
+            "user-agent": "PostmanRuntime/7.46.1",
+            "content-length": "99",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "cache-control": "no-cache",
+            "content-type": "application/json",
+            "postman-token": "acc4738a-d259-4e96-8a38-c865c72357c6",
+            "x-forwarded-for": "45.160.77.2",
+            "x-forwarded-host": "fluxos.afautomacao.com",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik_traefik.1",
+            "x-real-ip": "45.160.77.2"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "nome": "Inquilino",
+            "whatsapp": "86999822405",
+            "mensagem": "mensagem de teste"
+          },
+          "webhookUrl": "https://fluxos.afautomacao.com/webhook/imobi/desocupacao/enviar_comunicacao",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "config": {
+      "main": [
+        [
+          {
+            "node": "variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "variables": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "msgs1": {
+      "main": [
+        [
+          {
+            "node": "single_msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "single_msg": {
+      "main": [
+        [
+          {
+            "node": "Node",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WhatsApp Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "split_output": {
+      "main": [
+        [
+          {
+            "node": "msgs1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Text": {
+      "main": [
+        [
+          {
+            "node": "single_msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "split_output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Image": {
+      "main": [
+        []
+      ]
+    },
+    "config3": {
+      "main": [
+        [
+          {
+            "node": "imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar_imagem": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_pendencias": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "imagem": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar_comunicados": {
+      "main": [
+        [
+          {
+            "node": "config1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar_imagens": {
+      "main": [
+        [
+          {
+            "node": "config3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "config1": {
+      "main": [
+        [
+          {
+            "node": "variables1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "variables1": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Text1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "config2": {
+      "main": [
+        [
+          {
+            "node": "variables2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "config2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "variables2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Text2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_pendencias1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "encerra_negociacao1": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "encerra_negociacao": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "375ac403-5f0e-4b11-8102-ea3982fad819",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d5479574abf1643cb94738a48b0fae8f3c5acaee3fe9e4cfcca00a9b45377553"
+  },
+  "id": "zkbUTZHeYH44wNFh",
+  "tags": []
+}

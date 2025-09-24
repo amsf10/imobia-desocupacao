@@ -1,0 +1,133 @@
+{
+  "components": [
+    {
+      "text": "# Desocupação de imóvel",
+      "type": "text",
+      "layout": {
+        "row": "Row_0r4c8k0",
+        "columns": null
+      },
+      "id": "Field_01w045n"
+    },
+    {
+      "label": "Dados do imóvel",
+      "components": [
+        {
+          "label": "Nº do contrato",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_15c6q9d",
+            "columns": 2
+          },
+          "id": "Field_17818zm",
+          "key": "numero_contrato",
+          "validate": {
+            "required": true
+          }
+        },
+        {
+          "label": "Descrição",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_15c6q9d",
+            "columns": null
+          },
+          "id": "Field_0my58x6",
+          "key": "descricao_imovel",
+          "validate": {
+            "required": true
+          }
+        }
+      ],
+      "showOutline": true,
+      "type": "group",
+      "layout": {
+        "row": "Row_1767ndw",
+        "columns": null
+      },
+      "id": "Field_05phclg"
+    },
+    {
+      "label": "Proprietário",
+      "components": [
+        {
+          "label": "Nome",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_0f4r3v1",
+            "columns": null
+          },
+          "id": "Field_0xup9qt",
+          "key": "nome_proprietario",
+          "validate": {
+            "required": true
+          }
+        },
+        {
+          "label": "WhatsApp",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_0yxxjcl",
+            "columns": null
+          },
+          "id": "Field_0oi0cvt",
+          "key": "fone_proprietario"
+        }
+      ],
+      "showOutline": true,
+      "type": "group",
+      "layout": {
+        "row": "Row_0qiql31",
+        "columns": null
+      },
+      "id": "Field_1qh85l8"
+    },
+    {
+      "label": "Inquilino",
+      "components": [
+        {
+          "label": "Nome",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_1fcgffp",
+            "columns": null
+          },
+          "id": "Field_1j5h2gb",
+          "key": "nome_inquilino",
+          "validate": {
+            "required": true
+          }
+        },
+        {
+          "label": "WhatsApp",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_018gfuz",
+            "columns": null
+          },
+          "id": "Field_1mk9gr8",
+          "key": "fone_inquilino",
+          "validate": {
+            "required": true
+          }
+        }
+      ],
+      "showOutline": true,
+      "type": "group",
+      "layout": {
+        "row": "Row_04v2j94",
+        "columns": null
+      },
+      "id": "Field_179s1nq"
+    }
+  ],
+  "type": "default",
+  "id": "Form_Inicia_Desocupcao",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.39.0"
+  },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 19
+}

@@ -1,0 +1,62 @@
+{
+  "components": [
+    {
+      "text": "### **{{descricao_imovel}}**\n### Nº do contrato: {{numero_contrato}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_1barlq1",
+        "columns": null
+      },
+      "id": "Field_0n1fx69"
+    },
+    {
+      "type": "separator",
+      "layout": {
+        "row": "Row_0qofpfi",
+        "columns": null
+      },
+      "id": "Field_1mt6zrv"
+    },
+    {
+      "text": "#### Dados do inquilino\n*Nome:* {{nome_proprietario}}\n*WhatsApp:* {{fone_proprietario}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_19vpo9t",
+        "columns": null
+      },
+      "id": "Field_099snxz"
+    },
+    {
+      "label": "Confirmo comununicação da desocupação ao proprietário",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_1esiaaf",
+        "columns": null
+      },
+      "id": "Field_1aj0lcw",
+      "key": "proprietario_comunicado",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Observações",
+      "type": "textarea",
+      "layout": {
+        "row": "Row_1t56ne8",
+        "columns": null
+      },
+      "id": "Field_1fsqfep",
+      "key": "obs_proprietario_comunicado"
+    }
+  ],
+  "type": "default",
+  "id": "Form_Informar_Proprietario",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.39.0"
+  },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 19
+}

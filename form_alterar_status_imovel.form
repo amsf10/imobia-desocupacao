@@ -1,0 +1,80 @@
+{
+  "components": [
+    {
+      "text": "### **{{descricao_imovel}}**\n### Nº do contrato: {{numero_contrato}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_1barlq1",
+        "columns": null
+      },
+      "id": "Field_0n1fx69"
+    },
+    {
+      "type": "separator",
+      "layout": {
+        "row": "Row_0qofpfi",
+        "columns": null
+      },
+      "id": "Field_1mt6zrv"
+    },
+    {
+      "label": "Confirme a realização das tarefas",
+      "values": [
+        {
+          "label": "Alterar status do imóvel para \"em desocupação\" no sistema Imoview",
+          "value": "alterar_status"
+        },
+        {
+          "label": "Bloquear repasse no sistema Imoview",
+          "value": "bloquear_repasse"
+        }
+      ],
+      "type": "checklist",
+      "layout": {
+        "row": "Row_0r06qkj",
+        "columns": null
+      },
+      "id": "Field_1veiwmu",
+      "key": "checklist_status_bloqueio",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Motivo da desocupação",
+      "values": [
+        {
+          "label": "Inquilino não deseja renovar",
+          "value": "inquilino_renovar"
+        },
+        {
+          "label": "Inquilino deseja rescindir o contrato",
+          "value": "inquilino_rescindir"
+        },
+        {
+          "label": "Proprietário não deseja renovar",
+          "value": "proprietario_renovar"
+        }
+      ],
+      "type": "select",
+      "layout": {
+        "row": "Row_02992zc",
+        "columns": null
+      },
+      "id": "Field_1u2owhs",
+      "key": "motivo_desocupacao",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Form_Alterar_Status_Imovel",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.39.0"
+  },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 19
+}
